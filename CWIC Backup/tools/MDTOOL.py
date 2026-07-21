@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-import sys, os
-import argparse, shutil, subprocess, tempfile
+import sys
+import os
+import argparse
 __version__ = 1.0
 
 ########## GLOBALS ##########
 
-BLACKLIST = ['ISI','SHB','ERI']
-WHITELIST = ['ISI','SHB','ERI']
+BLACKLIST = ['ISI', 'SHB', 'ERI']
+WHITELIST = ['ISI', 'SHB', 'ERI']
 INPUTLINES = [
     "add_opinion_modifier = { target = SHB modifier = ISIS_Are_Terrorists }",
     "add_opinion_modifier = { target = ISI modifier = ISIS_Are_Terrorists }",
@@ -25,7 +26,7 @@ def listFolderFiles(path=""):
 
     objectList = []
 
-    folderList = [] # Collect directories
+    folderList = []  # Collect directories
     fileList = []   # Collect files
 
     for obj in path:
@@ -47,34 +48,35 @@ def testFile(file_path):
     linesRead = 0
     try:
         filetoTest = open(file_path, "r", encoding="ascii", errors="surrogateescape")
-        for l in filetoTest:
-            linesRead =+ 1
+        for ln in filetoTest:
+            linesRead += 1
         filetoTest.close()
         return True
-    except:
-        print('\033[31mCan\'t read \'{}\'. Skipping file and moving on...\033[0m'.format(file_path,linesRead+1))
+    except BaseException:
+        print('\033[31mCan\'t read \'{}\'. Skipping file and moving on...\033[0m'.format(file_path))
         filetoTest.close()
         return False
 
 
-def grep(file_path,string):
+def grep(file_path, string):
     lineNr = 0
     foundOnLines = []
     try:
         os.stat(file_path)
-    except:
+    except BaseException:
         print('{} could not be found...'.format(file_path))
     try:
         fileObject = open(file_path, "r", encoding="ascii", errors="surrogateescape")
-        for l in fileObject:
+        for ln in fileObject:
             lineNr += 1
-            if (string in l):
+            if (string in ln):
                 foundOnLines.append(lineNr)
-    except:
+    except BaseException:
         print('Can\'t read \'{}\'...'.format(file_path))
     fileObject.close()
 
     return foundOnLines
+
 
 def add(file_path='', string='', line=-1):
     if line == -1:
@@ -93,7 +95,8 @@ def add(file_path='', string='', line=-1):
         fileObject.write(insertLine)
         fileObject.close()
 
-def findClosestBraket(start=0,lineArray=[]):
+
+def findClosestBraket(start=0, lineArray=[]):
     for nex in lineArray:
         if nex > start:
             return nex
@@ -101,20 +104,20 @@ def findClosestBraket(start=0,lineArray=[]):
 
 def main():
     parser = argparse.ArgumentParser(prog='MDTOOL', formatter_class=argparse.RawTextHelpFormatter,
-                        description='MDTOOL allow users to save time when dealing with diffrent tasks. \nThis by chunk edit allot of file with the same information.')
+                                     description='MDTOOL allow users to save time when dealing with diffrent tasks. \nThis by chunk edit allot of file with the same information.')
     parser.add_argument('program', choices=['relations'],
                         help='relations: Allow for a quick and effective way to add of new relations to all contry tags.\n           Require stringinsert argument')
     parser.add_argument('-w', '--stringinsert', default=[], type=str, nargs='+', metavar='STRING',
                         help='define what kind of insertion you whant to write.')
-    
+
     filtergroup = parser.add_mutually_exclusive_group()
     filtergroup.add_argument('-B', '--blacklist', default=[], type=str, nargs='*', metavar='TAG',
-                        help='this allow you to blacklist sertain contrytags.\nBy using blacklist you cant use the whitelist')
+                             help='this allow you to blacklist sertain contrytags.\nBy using blacklist you cant use the whitelist')
     filtergroup.add_argument('-W', '--whitelist', default=[], type=str, nargs='*', metavar='TAG',
-                        help='this allow you to whitelist sertain contrytags.\nBy using whitelist you cant use the blacklist')
-    parser.add_argument('-Y', '--yearfilter', default=[], type=int, metavar='YEAR', choices=[2011,2017],
+                             help='this allow you to whitelist sertain contrytags.\nBy using whitelist you cant use the blacklist')
+    parser.add_argument('-Y', '--yearfilter', default=[], type=int, metavar='YEAR', choices=[2011, 2017],
                         help='this allow you to skip adding strings to sertain years.')
-    
+
     parser.add_argument('--redpanda', action='store_true', help='show a secret and exit')
     parser.add_argument('-v', '--version', action='version', version='Build script version {}.'.format(__version__))
 
@@ -131,7 +134,7 @@ def main():
     scriptpath = os.path.realpath(__file__)
     projectpath = os.path.dirname(os.path.dirname(scriptpath))
     os.chdir(projectpath)
-    
+
     if EGG:
         sys.exit('The Red Panda is watching you. She is watching...')
 
@@ -139,46 +142,44 @@ def main():
         if not len(INPUTLINES) < 1:
             input('WARNING! this will write lines inside of a exising files. Press enter to start...')
             pathToCountries = '{}\\history\\countries\\'.format(projectpath)
-            
+
             nationFileList = listFolderFiles(pathToCountries)[1]
 
             for nation in nationFileList:
-                fileName = "{}{}".format(pathToCountries,nation)
+                fileName = "{}{}".format(pathToCountries, nation)
                 if not BLACKLIST == []:
                     WHITELIST.append(nation[:3])
                 if (nation[:3] in WHITELIST) and (not nation[:3] in BLACKLIST):
                     print('\033[1mReading and decoding {}...\033[0m'.format(nation[:3]))
                     testPassed = testFile(fileName)
                     if testPassed:
-                        print('Looking for default relation position...'.format(nation[:3]))
-                        ideasTopics = grep(fileName,'add_ideas')
-                        endbrackets = grep(fileName,'}')
+                        print('Looking for default relation position...')
+                        ideasTopics = grep(fileName, 'add_ideas')
+                        endbrackets = grep(fileName, '}')
                         if not ideasTopics == []:
                             print('Default location discoverd inserting new relations.')
                             run = 0
                             for ideaTopic in ideasTopics:
-                                onNewline = findClosestBraket(ideaTopic,endbrackets)
+                                onNewline = findClosestBraket(ideaTopic, endbrackets)
                                 onNewline += run
                                 run += 1
                                 if ((YEARFILTER == 2011 and run == 1) or (YEARFILTER == 2017 and run >= 2)):
-                                    add(fileName,"\r",onNewline) # add line after
+                                    add(fileName, "\r", onNewline)  # add line after
                                 for lineinput in INPUTLINES:
                                     lineinput = '\r\t{}'.format(lineinput)
                                     if ((YEARFILTER == 2011 and run == 1) or (YEARFILTER == 2017 and run >= 2)):
-                                        add(fileName,lineinput,onNewline)
+                                        add(fileName, lineinput, onNewline)
 
                                 run += len(INPUTLINES)
                         else:
                             print('Could not find default location inserting on last line(s)...')
-                            add(fileName,"\r") # add line after
+                            add(fileName, "\r")  # add line after
                             for lineinput in INPUTLINES:
                                 lineinput = '\r\t{}'.format(lineinput)
-                                add(fileName,lineinput)
+                                add(fileName, lineinput)
         else:
             sys.exit('MDTOOL Relations: error: Relations program require --stringinsert argument...')
 
 
 if __name__ == "__main__":
     sys.exit(main())
-
-
