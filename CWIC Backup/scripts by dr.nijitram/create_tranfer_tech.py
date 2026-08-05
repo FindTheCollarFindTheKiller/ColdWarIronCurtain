@@ -45,6 +45,7 @@ transfer_technology = {
             new_scripted_effect.write("\t\t###" + filename[:-4] + "###\n")
             with open(path.join(tech_folder, filename), "r", "utf-8") as file:
                 lines = file.readlines()
+                techname = None
                 level = 0
 
                 for line_number, line in enumerate(lines):
@@ -83,6 +84,7 @@ def get_xors():
     for filename in listdir(tech_folder):
         with open(path.join(tech_folder, filename), "r", "utf-8") as file:
             lines = file.readlines()
+            techname = None
             level = 0
 
             for line_number, line in enumerate(lines):

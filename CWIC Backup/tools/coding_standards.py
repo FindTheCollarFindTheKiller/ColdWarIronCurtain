@@ -117,6 +117,7 @@ def check_event_for_logs(filepath):
     lineNum = 0
     hasLog = 0
     optionFound = 0
+    optionLine = 0
     optionName = ""
 
     with open(filepath, "r", encoding="utf-8", errors="ignore") as file:

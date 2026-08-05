@@ -72,6 +72,7 @@ def main():
             mode = 0
             options = []
             line_number = 0
+            new_event = False
             triggered = False
             for line in lines:
                 line_number += 1
@@ -82,6 +83,7 @@ def main():
                             build_event(event_id, mode, options, output_file)
                         mode = 0
                         options = []
+                        new_event = False
                         triggered = False
                     else:
                         triggered = True
@@ -90,6 +92,7 @@ def main():
                         new_event = False
                         event_id = line.split("=")[1].strip()
                     else:
+                        new_event = False
                         triggered = False
                 if "title" in line:
                     mode = 1

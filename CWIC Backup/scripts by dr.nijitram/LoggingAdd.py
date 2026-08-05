@@ -183,7 +183,10 @@ def event(cpath):
                 continue
             event_id = None
             line_number = 0
+            new_event = False
+            new_event = False
             triggered = False
+            new_event = False
             ids = []
             idss = []
             has_add_keyword = dict()
@@ -225,6 +228,8 @@ def event(cpath):
 
             time1 = time.time() - timestart
             line_number = 0
+            new_event = False
+            new_event = False
             file.close()
             outputfile = open(
                 os.path.join(
